@@ -1,11 +1,13 @@
-import { useState } from 'react';
-import { Upload, Image as ImageIcon } from 'lucide-react';
+import { useState, useRef } from 'react';
+import { Upload, Image as ImageIcon, Camera } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 
 export default function ScanScreen() {
   const [uploadedImage, setUploadedImage] = useState<string | null>(null);
+  const [captureMode, setCaptureMode] = useState<'upload' | 'camera'>('upload');
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -17,6 +19,10 @@ export default function ScanScreen() {
       };
       reader.readAsDataURL(file);
     }
+  };
+
+  const handleButtonClick = () => {
+    fileInputRef.current?.click();
   };
 
   const handleScan = () => {
@@ -33,20 +39,50 @@ export default function ScanScreen() {
             Scan Ingredients
           </h1>
           <p className="text-lg text-[#6B6560] font-manrope">
-            Upload a photo of the ingredient list
+            Take or upload a photo of the ingredient list
           </p>
         </header>
 
+        {/* Toggle Buttons */}
+        <div className="flex gap-3">
+          <Button
+            onClick={() => setCaptureMode('upload')}
+            variant={captureMode === 'upload' ? 'default' : 'outline'}
+            className={`flex-1 h-12 gap-3 rounded-xl font-manrope font-medium transition-all ${
+              captureMode === 'upload'
+                ? 'bg-compliant hover:bg-compliant/90 text-white'
+                : 'border-2 border-[#E5E3DF] hover:border-compliant/50 text-[#6B6560]'
+            }`}
+          >
+            <Upload className="w-5 h-5" />
+            Upload Photo
+          </Button>
+          <Button
+            onClick={() => setCaptureMode('camera')}
+            variant={captureMode === 'camera' ? 'default' : 'outline'}
+            className={`flex-1 h-12 gap-3 rounded-xl font-manrope font-medium transition-all ${
+              captureMode === 'camera'
+                ? 'bg-compliant hover:bg-compliant/90 text-white'
+                : 'border-2 border-[#E5E3DF] hover:border-compliant/50 text-[#6B6560]'
+            }`}
+          >
+            <Camera className="w-5 h-5" />
+            Take Photo
+          </Button>
+        </div>
+
         {/* Upload Zone */}
         <Card className="border-2 border-dashed border-[#C5C2BB] rounded-2xl bg-white overflow-hidden transition-all duration-200 hover:border-charcoal">
-          <label className="cursor-pointer block">
-            <input
-              type="file"
-              accept="image/*"
-              onChange={handleImageUpload}
-              className="hidden"
-            />
-            
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            capture={captureMode === 'camera' ? 'environment' : undefined}
+            onChange={handleImageUpload}
+            className="hidden"
+          />
+          
+          <button onClick={handleButtonClick} className="w-full">
             {uploadedImage ? (
               <div className="relative min-h-[400px]">
                 <img
@@ -59,14 +95,18 @@ export default function ScanScreen() {
             ) : (
               <div className="min-h-[400px] flex flex-col items-center justify-center gap-4 p-12">
                 <div className="w-20 h-20 rounded-full bg-[#F5F3EF] flex items-center justify-center">
-                  <Upload className="w-10 h-10 text-[#8B8680]" />
+                  {captureMode === 'camera' ? (
+                    <Camera className="w-10 h-10 text-[#8B8680]" />
+                  ) : (
+                    <Upload className="w-10 h-10 text-[#8B8680]" />
+                  )}
                 </div>
                 <div className="text-center space-y-2">
                   <p className="font-manrope font-semibold text-charcoal text-lg">
-                    Upload Ingredient Photo
+                    {captureMode === 'camera' ? 'Take Ingredient Photo' : 'Upload Ingredient Photo'}
                   </p>
                   <p className="text-sm text-[#8B8680]">
-                    Click to browse or drag and drop
+                    {captureMode === 'camera' ? 'Click to open camera' : 'Click to browse or drag and drop'}
                   </p>
                   <p className="text-xs text-[#A8A39E]">
                     PNG, JPG up to 10MB
@@ -74,7 +114,7 @@ export default function ScanScreen() {
                 </div>
               </div>
             )}
-          </label>
+          </button>
         </Card>
 
         {/* Instructions */}
